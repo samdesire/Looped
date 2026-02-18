@@ -1,5 +1,5 @@
 .card-container {
-    background-color: var(--second-accent-color);
+    background: var(--primary-color);
     display: flex;
     position: relative;
     flex-direction: column;
@@ -11,6 +11,8 @@
     border-radius: 0.25rem;
     padding: 0.5rem 0 0.5rem 0;
     overflow: hidden;
+
+  box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
 .card-item {

@@ -1,6 +1,6 @@
 
 .head_cont {
-    background: var(--primary-color);
+    background: var(--secondary-color);
 
     display: flex;
     align-items: center;

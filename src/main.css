@@ -51,7 +51,7 @@ table {
     overflow: auto;
 
     --primary-color: white;
-    --secondary-color: linear-gradient(#bee3db, #faf9f9);
+    --secondary-color: linear-gradient(135deg, #E6F2FF, #F8FBFF);
     --accent-color: #d8572a;
     --second-accent-color: rgb(188, 183, 183);
 }
