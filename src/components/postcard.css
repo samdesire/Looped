@@ -2,7 +2,13 @@
     display: flex;
     flex-direction: column;
     margin-top: 20px;
-    padding: 0px 2rem;
+    margin-left: 2rem;
+    margin-right: 2rem;
+
+    padding: 25px 8px;
+    border-radius: 5px;
+    border-top: 1px solid var(--second-accent-color);
+    border-bottom: 1px solid var(--second-accent-color);
 }
 
 .post_head {

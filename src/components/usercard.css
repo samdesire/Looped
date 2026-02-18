@@ -1,5 +1,5 @@
 .card-container {
-    background-color: rgb(181, 181, 181);
+    background-color: var(--second-accent-color);
     display: flex;
     position: relative;
     flex-direction: column;

@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     // These are used when hot reloading. You must change it to be your LAN IP. See output of vite --host.
-    url: 'http://130.85.248.26:5174/',
+    url: 'http://192.168.111.25:5173/',
     cleartext: true,
   },
 };

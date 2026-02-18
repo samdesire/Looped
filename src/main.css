@@ -49,6 +49,11 @@ table {
     margin: 0;
     flex: 1;
     overflow: auto;
+
+    --primary-color: white;
+    --secondary-color: linear-gradient(#bee3db, #faf9f9);
+    --accent-color: #d8572a;
+    --second-accent-color: rgb(188, 183, 183);
 }
 
 body {
