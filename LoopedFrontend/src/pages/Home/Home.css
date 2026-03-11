@@ -1,0 +1,48 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.body_sec {
+    background-color: var(--primary-color);
+}
+
+.header {
+    background-color: var(--primary-color);
+}
+
+.suggested {
+    margin: 2.5rem 2rem 0 2rem;
+}
+
+.suggested_top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.suggested_top h3 {
+    font-size: 0.75rem;
+}
+
+.suggested_top p {
+    font-size: 0.75rem;
+    color: #1572D5;
+}
+
+.suggested_cards {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: left;
+    gap: 10px;
+    overflow: scroll;
+}
+
+.posts {
+    display: flex;
+    flex-direction: column;
+    gap: 15x;
+}

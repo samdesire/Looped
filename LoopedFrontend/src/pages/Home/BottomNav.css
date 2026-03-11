@@ -1,0 +1,13 @@
+.btm_nav_cont {
+    padding: 1rem 0rem;
+    margin: 0 2rem 1rem 2rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.icon {
+    width: 2.5rem;
+    height: 2.5rem;
+}
