@@ -24,7 +24,6 @@ json_refresh_token_output=$(curl http://localhost:5146/api/Auth/refresh-token \
   --request POST \
   --header 'Content-Type: application/json' \
   --data "{
-  \"userId\": \"019d1bd1-f722-7f4b-9b0b-4757275d76c9\",
   \"refreshToken\": \"$REFRESH_TOKEN\"
 }")
 

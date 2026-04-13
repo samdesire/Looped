@@ -1,13 +1,11 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using LoopedAPI.Data;
 using LoopedAPI.Models;
 using LoopedAPI.Projections;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.IdentityModel.Tokens;
 
 namespace LoopedAPI.Services;
@@ -67,39 +65,74 @@ public class AuthService(AppDbContext db, IConfiguration configuration) : IAuthS
 
     public async Task<TokenResponseProjection?> RefreshTokensAsync(RefreshTokenRequestProjection request)
     {
-        var user = await ValidateRefreshTokenAsync(request.UserId, request.RefreshToken);
-        if(user is null)
+        var user = await ValidateRefreshTokenAsync(request.RefreshToken);
+        if (user is null)
         {
             return null;
         }
 
-        return await CreateTokenResponse(user); 
+        return await CreateTokenResponse(user);
     }
 
-    private async Task<User?> ValidateRefreshTokenAsync(Guid userId, string refreshToken)
+    private async Task<User?> ValidateRefreshTokenAsync(string refreshToken)
     {
-        var user = await db.Users.FindAsync(userId);
-        if(user is null || user.RefreshToken != refreshToken
-        || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var key = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(configuration.GetValue<string>("AppSettings:Token")!));
+
+        ClaimsPrincipal principal;
+        try
+        {
+            principal = tokenHandler.ValidateToken(refreshToken, new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = configuration.GetValue<string>("AppSettings:Issuer"),
+                ValidateAudience = true,
+                ValidAudience = configuration.GetValue<string>("AppSettings:Audience"),
+                ValidateLifetime = true,
+                IssuerSigningKey = key,
+                ValidateIssuerSigningKey = true
+            }, out _);
+        }
+        catch
         {
             return null;
         }
+
+        var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(userId, out var parsedId))
+            return null;
+
+        var user = await db.Users.FindAsync(parsedId);
+        if (user is null || user.RefreshToken != refreshToken)
+            return null;
 
         return user;
     }
 
-    private string GenerateRefreshToken()
-    {
-        var randomNumber = new byte[32];
-
-        using var rng = RandomNumberGenerator.Create();
-        rng.GetBytes(randomNumber);
-        return Convert.ToBase64String(randomNumber);
-    }
-
     public async Task<string> GenerateAndSaveRefreshTokenAsync(User user)
     {
-        var refreshToken = GenerateRefreshToken();
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, user.Username),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Role, user.Role)
+        };
+
+        var key = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(configuration.GetValue<string>("AppSettings:Token")!));
+
+        var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
+
+        var refreshTokenDescriptor = new JwtSecurityToken(
+            issuer: configuration.GetValue<string>("AppSettings:Issuer"),
+            audience: configuration.GetValue<string>("AppSettings:Audience"),
+            claims: claims,
+            expires: DateTime.UtcNow.AddDays(7),
+            signingCredentials: cred
+        );
+
+        var refreshToken = new JwtSecurityTokenHandler().WriteToken(refreshTokenDescriptor);
         user.RefreshToken = refreshToken;
         user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
         await db.SaveChangesAsync();
