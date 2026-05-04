@@ -6,7 +6,7 @@ public class User
     public required string Username { get; set; }
     public required string PasswordHash { get; set; } = String.Empty;
     public required string Email { get; set; }
-    public string Role { get; set; } = string.Empty;
+    public ICollection<string> Roles { get; set; } = new List<string>();
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiryTime { get; set; }
     public string? Major { get; set; }

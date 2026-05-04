@@ -14,7 +14,7 @@ public class UsersController(AppDbContext db) : ControllerBase
         Ok(await db.Users.ToListAsync());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<IActionResult> GetById(Guid id)
     {
         var user = await db.Users.FindAsync(id);
         return user is null ? NotFound() : Ok(user);
@@ -29,7 +29,7 @@ public class UsersController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, User updated)
+    public async Task<IActionResult> Update(Guid id, User updated)
     {
         var user = await db.Users.FindAsync(id);
         if (user is null) return NotFound();
@@ -45,7 +45,7 @@ public class UsersController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(Guid id)
     {
         var user = await db.Users.FindAsync(id);
         if (user is null) return NotFound();

@@ -32,6 +32,9 @@ public class AuthService(AppDbContext db, IConfiguration configuration) : IAuthS
 
     private async Task<TokenResponseProjection> CreateTokenResponse(User? user)
     {
+        if (user is null)
+            throw new ArgumentNullException(nameof(user));
+
         return new TokenResponseProjection
         {
             AccessToken = CreateToken(user),
@@ -56,6 +59,8 @@ public class AuthService(AppDbContext db, IConfiguration configuration) : IAuthS
 
         user.PasswordHash = new PasswordHasher<User>()
             .HashPassword(user, request.Password);
+
+        user.Roles.Add("User");
 
         db.Users.Add(user);
         await db.SaveChangesAsync();
@@ -116,8 +121,18 @@ public class AuthService(AppDbContext db, IConfiguration configuration) : IAuthS
         {
             new Claim(ClaimTypes.Name, user.Username),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Role, user.Role)
         };
+
+        if(user.Roles.Any())
+        {
+            foreach (var role in user.Roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+        } else
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "User"));
+        }
 
         var key = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(configuration.GetValue<string>("AppSettings:Token")!));
@@ -145,8 +160,18 @@ public class AuthService(AppDbContext db, IConfiguration configuration) : IAuthS
         {
             new Claim(ClaimTypes.Name, user.Username),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Role, user.Role)
         };
+
+        if(user.Roles.Count != 0)
+        {
+            foreach (var role in user.Roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+        } else
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "User"));
+        }
 
         var key = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(configuration.GetValue<string>("AppSettings:Token")!));
