@@ -1,0 +1,15 @@
+.clubschatheader_container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 2rem 20px 2rem;
+}
+
+.clubschatheader_container h2 {
+    color: var(--second-accent-color);
+}
+
+.navlink {
+    text-decoration: none;
+}
